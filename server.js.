@@ -1,0 +1,77 @@
+
+const express = require("express");
+const app = express();
+
+app.use(express.json());
+
+app.get("/", (req, res) => {
+  res.json({
+    name: "NELVADA",
+    status: "online",
+    version: "1.0.0"
+  });
+});
+
+app.get("/api/health", (req, res) => {
+  res.json({
+    status: "ok",
+    service: "NELVADA API"
+  });
+});
+
+app.post("/api/inspect", (req, res) => {
+  const { url } = req.body || {};
+
+  if (!url) {
+    return res.status(400).json({
+      error: "Veuillez fournir un lien."
+    });
+  }
+
+  let parsed;
+
+  try {
+    parsed = new URL(url);
+  } catch {
+    return res.status(400).json({
+      error: "Lien invalide."
+    });
+  }
+
+  if (parsed.protocol !== "https:") {
+    return res.status(400).json({
+      error: "Seuls les liens HTTPS sont acceptés."
+    });
+  }
+
+  const host = parsed.hostname.toLowerCase();
+  let platform = "Autre";
+
+  if (host === "youtube.com" ||
+      host.endsWith(".youtube.com") ||
+      host === "youtu.be") {
+    platform = "YouTube";
+  } else if (host === "facebook.com" ||
+             host.endsWith(".facebook.com") ||
+             host === "fb.watch") {
+    platform = "Facebook";
+  } else if (host === "tiktok.com" ||
+             host.endsWith(".tiktok.com")) {
+    platform = "TikTok";
+  } else if (host === "instagram.com" ||
+             host.endsWith(".instagram.com")) {
+    platform = "Instagram";
+  }
+
+  res.json({
+    status: "recognized",
+    platform,
+    message: "Lien identifié. Vérifiez les possibilités officielles de téléchargement."
+  });
+});
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`NELVADA running on port ${PORT}`);
+});
