@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090512">
+<title>NELVADA — Video Downloader</title>
+<style>
+:root{--bg:#090512;--panel:#170d26;--purple:#812ceb;--neon:#a855f7;--pink:#d68aff;--muted:#b9a7cc}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#48206e 0%,#170d26 32%,#090512 70%);color:#f8f2ff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+.wrap{width:min(100%,520px)}.brand{text-align:center;margin-bottom:26px}.logo{width:68px;height:68px;margin:0 auto 12px;border:1px solid #b86cff;border-radius:22px;background:linear-gradient(145deg,#31104e,#12091e);display:grid;place-items:center;box-shadow:0 0 24px #a855f755, inset 0 0 18px #a855f733}.logo svg{width:34px;stroke:#e4b7ff}.brand h1{margin:0;font-size:34px;letter-spacing:4px;color:#e8c5ff;text-shadow:0 0 18px #a855f7}.brand p{margin:7px 0;color:var(--muted);font-size:12px;letter-spacing:2px}.card{background:linear-gradient(150deg,#1d1030,#10091a);border:1px solid #7135a8;border-radius:24px;padding:24px;box-shadow:0 18px 60px #0008,0 0 32px #8b35dc22}.card h2{font-size:21px;margin:0 0 8px}.sub{font-size:14px;color:var(--muted);margin:0 0 20px}.inputbox{display:flex;gap:8px;background:#0c0814;border:1px solid #583078;border-radius:14px;padding:7px;transition:.2s}.inputbox:focus-within{border-color:#c084fc;box-shadow:0 0 0 3px #a855f722}.inputbox input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:white;padding:11px;font-size:14px}.paste{border:0;border-radius:10px;background:#29143c;color:#e8c5ff;padding:0 13px;font-weight:650}.primary{width:100%;border:0;border-radius:13px;padding:15px;margin-top:13px;background:linear-gradient(100deg,#6720b7,#a855f7,#7426cb);color:white;font-weight:750;font-size:15px;box-shadow:0 0 22px #a855f755;cursor:pointer}.primary:active{transform:scale(.99)}.platforms{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin:19px 0 3px}.pill{font-size:12px;color:#dec3f7;background:#251333;border:1px solid #512a70;padding:7px 11px;border-radius:99px}.result{display:none;margin-top:18px;padding:15px;border-radius:14px;background:#10091a;border:1px solid #65358b;font-size:14px;line-height:1.5}.result strong{color:#e8c5ff}.result a{color:#d9a7ff}.note{font-size:11px;color:#9988aa;text-align:center;line-height:1.5;margin:18px 4px 0}.foot{text-align:center;color:#776582;font-size:11px;margin-top:20px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="brand">
+<div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 16v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg></div>
+<h1>NELVADA</h1><p>VIDEO DOWNLOADER</p>
+</header>
+<section class="card">
+<h2>Télécharge tes vidéos</h2>
+<p class="sub">Colle un lien pour identifier sa plateforme.</p>
+<div class="inputbox"><input id="url" type="url" inputmode="url" placeholder="https://..." aria-label="Lien de la vidéo"><button class="paste" id="paste">Coller</button></div>
+<button class="primary" id="analyze">✦ &nbsp; ANALYSER LE LIEN</button>
+<div class="platforms"><span class="pill">Facebook</span><span class="pill">YouTube</span><span class="pill">TikTok</span><span class="pill">Instagram</span></div>
+<div class="result" id="result" role="status"></div>
+<p class="note">NELVADA ne contourne pas les protections des plateformes. Télécharge uniquement les vidéos que tu possèdes ou pour lesquelles tu as l’autorisation. Les options de sauvegarde dépendent de la plateforme.</p>
+</section>
+<div class="foot">NELVADA · SIMPLE · RAPIDE · MOBILE</div>
+</main>
+<script>
+const input=document.getElementById('url'), result=document.getElementById('result');
+document.getElementById('paste').addEventListener('click',async()=>{try{input.value=await navigator.clipboard.readText();input.focus()}catch(e){input.focus();result.style.display='block';result.textContent='Autorise l’accès au presse-papiers ou colle le lien en maintenant le doigt dans le champ.'}});
+document.getElementById('analyze').addEventListener('click',()=>{
+ let raw=input.value.trim(); if(!raw){show('Colle d’abord le lien de ta vidéo.');return}
+ let u;try{u=new URL(raw)}catch(e){show('Ce lien ne semble pas valide. Vérifie qu’il commence par https://');return}
+ const h=u.hostname.toLowerCase().replace(/^www\./,'');
+ let platform='';
+ if(h==='youtube.com'||h==='youtu.be'||h.endsWith('.youtube.com'))platform='YouTube';
+ else if(h==='facebook.com'||h.endsWith('.facebook.com')||h==='fb.watch')platform='Facebook';
+ else if(h==='tiktok.com'||h.endsWith('.tiktok.com'))platform='TikTok';
+ else if(h==='instagram.com'||h.endsWith('.instagram.com'))platform='Instagram';
+ else {show('Plateforme non reconnue. Vérifie le lien Facebook, YouTube, TikTok ou Instagram.');return}
+ show('<strong>Plateforme détectée : '+platform+'</strong><br>Le lien est reconnu. Pour enregistrer la vidéo, utilise une option de téléchargement officielle ou l’exportation autorisée par '+platform+'. Les vidéos protégées ou appartenant à autrui ne peuvent pas être téléchargées ici.');
+});
+function show(t){result.innerHTML=t;result.style.display='block'}
+</script>
+</body></html>
